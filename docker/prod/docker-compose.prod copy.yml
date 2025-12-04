@@ -1,0 +1,130 @@
+
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=password
+      - RABBITMQ_DEFAULT_VHOST=/
+    volumes:
+      - rabbitmq_data_prod:/var/lib/rabbitmq
+      - rabbitmq_log_prod:/var/log/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    networks:
+      - app-network-prod
+    restart: unless-stopped
+
+  admin-team-service:
+    image: omale/prod-admin-team-service
+    container_name: admin-team-service-prod
+    ports:
+      - "4001:3001"
+    env_file:
+      - ../../apps/admin-team-service/.env
+    environment:
+      - NX_CLOUD_DISTRIBUTED_EXECUTION=false
+      - NODE_ENV=development
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672/
+      - RABBITMQ_HOST=rabbitmq  # Explicit host
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=admin
+      - RABBITMQ_PASSWORD=password
+      - PORT=3001
+      - CLIENT_SERVICE_URL=http://client-service-dev:3003
+      - NX_DAEMON=true
+      # - CHOKIDAR_USEPOLLING=true
+      - MONGO_CONNECTION_URI=${MONGO_CONNECTION_URI}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network-prod
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  auth-service:
+    image: omale/prod-auth-service
+    container_name: auth-service-prod
+    ports:
+      - "4002:3002"
+    env_file:
+      - ../../apps/auth-service/.env
+    environment:
+      - NX_CLOUD_DISTRIBUTED_EXECUTION=false
+      - NODE_ENV=development
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672/
+      - RABBITMQ_HOST=rabbitmq  # Explicit host
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=admin
+      - RABBITMQ_PASSWORD=password
+      - PORT=3002
+      - NX_DAEMON=true
+      # - CHOKIDAR_USEPOLLING=true
+      - MONGO_CONNECTION_URI=${MONGO_CONNECTION_URI}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network-prod
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  client-service:
+    image: omale/prod-client-service 
+    container_name: client-service-prod
+    ports:
+      - "4003:3003"
+    env_file:
+      - ../../apps/client-service/.env
+    environment:
+      - NX_CLOUD_DISTRIBUTED_EXECUTION=false
+      - NODE_ENV=development
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672/
+      - RABBITMQ_HOST=rabbitmq  # Explicit host
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=admin
+      - RABBITMQ_PASSWORD=password
+      - PORT=3003
+      - NX_DAEMON=true
+      - CHOKIDAR_USEPOLLING=true
+      - MONGO_CONNECTION_URI=${MONGO_CONNECTION_URI}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network-prod
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  rabbitmq_data_prod:
+    driver: local
+  rabbitmq_log_prod:
+    driver: local
+
+networks:
+  app-network-prod:
+    driver: bridge

@@ -1,0 +1,471 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Post {
+  id: Int!
+  title: String!
+  votes: Int
+}
+
+type Author {
+  id: Int!
+  firstName: String
+  lastName: String
+  posts: [Post!]!
+}
+
+type PageMeta {
+  currentPage: Int!
+  pageSize: Int!
+  totalItems: Int!
+  totalPages: Int!
+  hasNextPage: Boolean!
+  hasPrevPage: Boolean!
+}
+
+type UnitPermissions {
+  canAddMembers: Boolean!
+  canRemoveMembers: Boolean!
+  canAssignHead: Boolean!
+  canManagePermissions: Boolean!
+  canViewMembers: Boolean!
+  canInviteMembers: Boolean!
+  canManageTasks: Boolean!
+  canAccessReports: Boolean!
+}
+
+type UnitHead {
+  id: String!
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: String
+}
+
+type UnitMember {
+  id: String!
+  firstName: String!
+  lastName: String!
+  email: String!
+  role: String!
+  image: String
+  assignedAt: DateTime!
+  assignedBy: String!
+  assignedByUser: UnitHead
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type OrganizationUnitModel {
+  id: String!
+  name: String!
+  description: String
+  head: UnitHead
+  parentUnitId: String
+  members: [UnitMember!]!
+  permissions: UnitPermissions!
+  status: String!
+  workspaceId: String
+  memberCount: Float!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  createdBy: String!
+  updatedBy: String
+}
+
+type OrganizationUnitEdge {
+  node: OrganizationUnitModel!
+  cursor: String!
+}
+
+type OrganizationUnitPageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type OrganizationUnitsConnection {
+  edges: [OrganizationUnitEdge!]!
+  pageInfo: OrganizationUnitPageInfo!
+  totalCount: Int!
+  meta: PageMeta
+}
+
+type MemberModel {
+  id: String!
+  authUserId: String
+  email: String!
+  secondaryEmail: String
+  firstName: String!
+  lastName: String!
+  phone: String
+  address: String
+  organizationId: String
+  teamId: String
+  organizationName: String
+  organizationRole: String
+  organizationJobTitle: String
+  organizationJobRole: String
+  organizationPermissions: OrganizationUnitModel
+  roleLabel: String
+  status: String!
+  tags: [String!]
+  notes: String
+  createdBy: String!
+  updatedBy: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type MemberEdge {
+  node: MemberModel!
+  cursor: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type MembersConnection {
+  edges: [MemberEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Float!
+  meta: PageMeta
+}
+
+type UnitMemberEdge {
+  cursor: String!
+  node: UnitMember!
+}
+
+type UnitMembersPageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+type UnitMembersConnection {
+  edges: [UnitMemberEdge!]!
+  pageInfo: UnitMembersPageInfo!
+  totalCount: Float!
+}
+
+type WorkspaceMember {
+  userId: String!
+  role: String!
+  canManageMembers: Boolean!
+  canManageSettings: Boolean!
+  canAccessReports: Boolean!
+  canManageTasks: Boolean!
+  joinedAt: DateTime!
+  addedBy: String!
+}
+
+type WorkspaceHeadHistory {
+  userId: String!
+  assignedAt: DateTime!
+  assignedBy: String!
+  reason: String
+}
+
+type WorkspaceRestrictions {
+  allowExternalAccess: Boolean!
+  requireApprovalForNewMembers: Boolean!
+  maxMembers: Float!
+  allowedDomains: [String!]!
+}
+
+type Workspace {
+  id: ID!
+  name: String!
+  description: String
+  organizationUnitId: String!
+  headId: String!
+  status: String!
+  members: [WorkspaceMember!]!
+  headHistory: [WorkspaceHeadHistory!]!
+  restrictions: WorkspaceRestrictions!
+  defaultAccessEnabled: Boolean!
+  dashboardUrl: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  createdBy: String!
+  updatedBy: String
+  provisionedAt: DateTime
+  provisioningError: String
+}
+
+type WorkspaceProvisioningStatus {
+  status: String!
+  error: String
+  provisionedAt: DateTime
+}
+
+type WorkspaceDashboardUrl {
+  dashboardUrl: String!
+}
+
+type WorkspaceList {
+  workspaces: [Workspace!]!
+  total: Float!
+}
+
+type OrganizationWorkspaceLink {
+  hasWorkspaces: Boolean!
+  workspaceCount: Float!
+}
+
+type Query {
+  author(id: Int!): Author!
+  rabbitHealth: String!
+  getMembers(input: ListMembersInput!): MembersConnection!
+  getMemberProfile(userId: String): MemberModel!
+  getOrganizationUnits(input: ListOrganizationUnitsInput!): OrganizationUnitsConnection!
+  getOrganizationUnit(unitId: String!): OrganizationUnitModel!
+  getUnitMembers(input: GetUnitMembersInput!): UnitMembersConnection!
+  getUnitMembersList(unitId: String!): [OrganizationUnitModel!]!
+  getWorkspaceProvisioningStatus(workspaceId: String!): WorkspaceProvisioningStatus!
+  workspaces(input: WorkspaceListInput): WorkspaceList!
+  workspace(workspaceId: String!): Workspace!
+  workspaceDashboardUrl(workspaceId: String!): WorkspaceDashboardUrl!
+  checkOrganizationWorkspaceLink(organizationUnitId: String!): OrganizationWorkspaceLink!
+  workspaceHeadHistory(workspaceId: String!): [WorkspaceHeadHistory!]!
+  getWorkspacesByStatus(status: String!): [Workspace!]!
+}
+
+input ListMembersInput {
+  q: String
+  organizationId: String
+  teamId: String
+  status: String
+  role: String
+  roleLabel: String
+  tagIn: [String!]
+  after: String
+  first: Float
+  page: Float
+  pageSize: Float
+}
+
+input ListOrganizationUnitsInput {
+  search: String
+  status: String
+  headId: String
+  parentUnitId: String
+  first: Int! = 20
+  after: String
+  sortBy: String
+  sortDirection: String
+  page: Int
+  pageSize: Int
+}
+
+input GetUnitMembersInput {
+  unitId: String!
+  first: Int = 10
+  after: String
+}
+
+input WorkspaceListInput {
+  organizationUnitId: String
+  status: String
+  headId: String
+  limit: Float
+  offset: Float
+  search: String
+}
+
+type Mutation {
+  ochabe: String!
+  sendHello(message: String!): String!
+  emitHello(message: String!): String!
+  createMember(input: CreateMemberInput!): MemberModel!
+  sendMemberCredentials(memberId: String!): Boolean!
+  updateMemberDetails(input: UpdateMemberInput!): MemberModel!
+  setMemberImage(input: UpdateMemberImageInput!): MemberModel!
+  createOrganizationUnit(input: CreateOrganizationUnitInput!): OrganizationUnitModel!
+  updateOrganizationUnit(input: UpdateOrganizationUnitInput!): OrganizationUnitModel!
+  deleteOrganizationUnit(unitId: String!): Boolean!
+  assignUnitHead(unitId: String!, headId: String!): Boolean!
+  addMembersToUnit(input: AddMembersToUnitInput!): Boolean!
+  removeMembersFromUnit(input: RemoveMembersFromUnitInput!): Boolean!
+  updateMemberUnitRole(input: UpdateMemberUnitRoleInput!): Boolean!
+  createAssignedWorkspaceWithHead(input: CreateAssignedWorkspaceInput!): Workspace!
+  createUnassignedWorkspace(input: CreateUnassignedWorkspaceInput!): Workspace!
+  completeWorkspaceProvisioning(workspaceId: String!, dashboardUrl: String!): Workspace!
+  addMembersToWorkspace(input: AddMembersInput!): Boolean!
+  removeMemberFromWorkspace(workspaceId: String!, userId: String!): Boolean!
+  updateMemberRole(input: UpdateMemberRoleInput!): Boolean!
+  revokeMemberAccess(workspaceId: String!, userId: String!): Boolean!
+  cascadeWorkspaceHeadUpdate(input: CascadeWorkspaceHeadUpdateInput!): Boolean!
+  updateWorkspaceRestrictions(workspaceId: String!, restrictions: WorkspaceRestrictionsInput!): Workspace!
+  updateWorkspaceDescription(workspaceId: String!, description: String!): Workspace!
+  toggleDefaultAccessWorkspace(workspaceId: String!, enabled: Boolean!): Workspace!
+  deleteWorkspace(workspaceId: String!): Boolean!
+}
+
+input CreateMemberInput {
+  email: String!
+  secondaryEmail: String
+  firstName: String!
+  lastName: String!
+  phone: String
+  organizationId: String
+  teamId: String
+  roleLabel: String
+  jobLabel: String
+  tags: [String!]
+  notes: String
+}
+
+input UpdateMemberInput {
+  userId: String!
+  email: String
+  secondaryEmail: String
+  firstName: String
+  lastName: String
+  phone: String
+  organizationId: String
+  teamId: String
+  roleLabel: String
+  jobLabel: String
+  status: String
+  tags: [String!]
+  notes: String
+  address: String
+}
+
+input UpdateMemberImageInput {
+  userId: String!
+  imageUrl: String!
+}
+
+input CreateOrganizationUnitInput {
+  name: String!
+  description: String
+  headId: String
+  parentUnitId: String
+  permissions: UnitPermissionsInput
+  memberIds: [String!]
+}
+
+input UnitPermissionsInput {
+  canAddMembers: Boolean! = false
+  canRemoveMembers: Boolean! = false
+  canAssignHead: Boolean! = false
+  canManagePermissions: Boolean! = false
+  canViewMembers: Boolean! = true
+  canInviteMembers: Boolean! = false
+  canManageTasks: Boolean! = false
+  canAccessReports: Boolean! = false
+}
+
+input UpdateOrganizationUnitInput {
+  unitId: String!
+  name: String
+  description: String
+  parentUnitId: String
+  permissions: OrganizationUnitPermissionsInput
+  status: String
+  workspaceId: String
+}
+
+input OrganizationUnitPermissionsInput {
+  canAddMembers: Boolean
+  canRemoveMembers: Boolean
+  canAssignHead: Boolean
+  canManagePermissions: Boolean
+  canViewMembers: Boolean
+  canInviteMembers: Boolean
+  canManageTasks: Boolean
+  canAccessReports: Boolean
+}
+
+input AddMembersToUnitInput {
+  unitId: String!
+  memberIds: [String!]!
+  role: String! = "MEMBER"
+  permissions: MemberRolePermissionsInput
+  notes: String
+}
+
+input MemberRolePermissionsInput {
+  canViewMembers: Boolean! = true
+  canInviteMembers: Boolean! = false
+  canManageTasks: Boolean! = false
+  canAccessReports: Boolean! = false
+  canEditUnit: Boolean! = false
+  canDeleteUnit: Boolean! = false
+}
+
+input RemoveMembersFromUnitInput {
+  unitId: String!
+  memberIds: [String!]!
+}
+
+input UpdateMemberUnitRoleInput {
+  memberId: String!
+  unitId: String!
+  role: String
+  permissions: MemberRolePermissionsInput
+  notes: String
+}
+
+input CreateAssignedWorkspaceInput {
+  name: String!
+  description: String
+  organizationUnitId: String!
+  headId: String!
+  members: [WorkspaceMemberInput!]
+  restrictions: WorkspaceRestrictionsInput
+}
+
+input WorkspaceMemberInput {
+  userId: String!
+  role: String!
+  canManageMembers: Boolean
+  canManageSettings: Boolean
+  canAccessReports: Boolean
+  canManageTasks: Boolean
+}
+
+input WorkspaceRestrictionsInput {
+  allowExternalAccess: Boolean
+  requireApprovalForNewMembers: Boolean
+  maxMembers: Float
+  allowedDomains: [String!]
+}
+
+input CreateUnassignedWorkspaceInput {
+  name: String!
+  description: String
+  organizationUnitId: String!
+  restrictions: WorkspaceRestrictionsInput
+}
+
+input AddMembersInput {
+  workspaceId: String!
+  members: [WorkspaceMemberInput!]!
+}
+
+input UpdateMemberRoleInput {
+  workspaceId: String!
+  userId: String!
+  role: String!
+  canManageMembers: Boolean
+  canManageSettings: Boolean
+  canAccessReports: Boolean
+  canManageTasks: Boolean
+}
+
+input CascadeWorkspaceHeadUpdateInput {
+  oldHeadId: String!
+  newHeadId: String!
+  organizationUnitId: String!
+  reason: String
+}

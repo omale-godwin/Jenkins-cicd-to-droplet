@@ -1,0 +1,143 @@
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=password
+      - RABBITMQ_DEFAULT_VHOST=/
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_log:/var/log/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    networks:
+      - app-network
+
+  admin-team-service-dev: 
+    build:
+      context: ../..
+      dockerfile: docker/dev/Dockerfile
+      target: development
+    command: >
+      sh -c "
+      echo 'Starting admin-team-service in development mode...' &&
+      npx nx serve admin-team-service --watch
+      "
+    volumes:
+      - ../..:/app
+      - /app/node_modules
+      - /app/dist  # Add dist to volumes for hot reload
+    ports:
+      - "3001:3001"
+    env_file:
+      - ../../apps/admin-team-service/.env
+    environment:
+      - NX_CLOUD_DISTRIBUTED_EXECUTION=false
+      - NODE_ENV=development
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672/
+      - RABBITMQ_HOST=rabbitmq  # Explicit host
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=admin
+      - RABBITMQ_PASSWORD=password
+      - PORT=3001
+      - CLIENT_SERVICE_URL=http://client-service-dev:3003
+      - NX_DAEMON=true
+      # - CHOKIDAR_USEPOLLING=true
+      - MONGO_CONNECTION_URI=${MONGO_CONNECTION_URI}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  auth-service-dev:
+    build:
+      context: ../..
+      dockerfile: docker/dev/Dockerfile
+      target: development
+    command: >
+      sh -c "
+      echo 'Starting auth-service in development mode...' &&
+      npx nx run auth-service:serve:development
+      "
+    volumes:
+      - ../..:/app
+      - /app/node_modules
+      - /app/dist
+    ports:
+      - "3002:3002"
+    env_file:
+      - ../../apps/auth-service/.env
+    environment:
+      - NX_CLOUD_DISTRIBUTED_EXECUTION=false
+      - NODE_ENV=development
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672/
+      - RABBITMQ_HOST=rabbitmq  # Explicit host
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=admin
+      - RABBITMQ_PASSWORD=password
+      - PORT=3002
+      - NX_DAEMON=true
+      # - CHOKIDAR_USEPOLLING=true
+      - MONGO_CONNECTION_URI=${MONGO_CONNECTION_URI}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  client-service-dev:
+    build:
+      context: ../..
+      dockerfile: docker/dev/Dockerfile
+      target: development
+    command: >
+      sh -c "
+      echo 'Starting client-service in development mode...' &&
+      npx nx run client-service:serve:development
+      "
+    volumes:
+      - ../..:/app
+      - /app/node_modules
+      - /app/dist
+    ports:
+      - "3003:3003"
+    env_file:
+      - ../../apps/client-service/.env
+    environment:
+      - NX_CLOUD_DISTRIBUTED_EXECUTION=false
+      - NODE_ENV=development
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672/
+      - RABBITMQ_HOST=rabbitmq  # Explicit host
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=admin
+      - RABBITMQ_PASSWORD=password
+      - PORT=3003
+      - NX_DAEMON=true
+      - CHOKIDAR_USEPOLLING=true
+      - MONGO_CONNECTION_URI=${MONGO_CONNECTION_URI}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
+volumes:
+  rabbitmq_data:
+    driver: local
+  rabbitmq_log:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge

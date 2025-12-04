@@ -1,0 +1,9 @@
+{
+  "name": "terra-lib",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/terra-lib/src",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project terra-lib --web",
+  "targets": {}
+}
